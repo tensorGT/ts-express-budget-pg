@@ -62,3 +62,25 @@ app.post("/categories", async (req: Request, res: Response, next: NextFunction) 
   }
 });
 
+app.get("/expenses", async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await pool.query<ExpenseJoinedRow>(
+      `SELECT e.id, e.amount_cents, e.note, e.spent_at, c.name AS category_name
+       FROM expenses e
+       JOIN categories c ON c.id = e.category_id
+       ORDER BY e.spent_at DESC`
+    );
+    res.json(result.rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post("/expenses", async (req: Request<unknown, unknown, CreateExpenseBody>, res: Response, next: NextFunction) => {
+  try {
+    const { categoryId, amountCents, note } = req.body;
+    if (!Number.isInteger(categoryId) || !Number.isInteger(amountCents) || amountCents <= 0) {
+      res.status(400).json({ error: "categoryId and positive integer amountCents required" });
+      return;
+    }
+    const result = await pool.query(
