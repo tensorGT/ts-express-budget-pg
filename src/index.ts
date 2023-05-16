@@ -84,3 +84,25 @@ app.post("/expenses", async (req: Request<unknown, unknown, CreateExpenseBody>, 
       return;
     }
     const result = await pool.query(
+      "INSERT INTO expenses (category_id, amount_cents, note) VALUES ($1, $2, $3) RETURNING id, category_id, amount_cents, note, spent_at",
+      [categoryId, amountCents, note ?? ""]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  res.status(500).json({ error: err.message });
+});
+
+const port = Number(process.env.PORT) || 4000;
+runMigrations()
+  .then(() => {
+    app.listen(port, () => console.log("typed-budget-api running on " + port));
+  })
+  .catch((err: Error) => {
+    console.error("migration failed:", err.message);
+    process.exit(1);
+  });

@@ -6,3 +6,5 @@ strongly typed Express + TypeScript + PostgreSQL budget API with SQL migrations,
 ```bash
 npm install
 npm run build
+npm start
+```
